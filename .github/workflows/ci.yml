@@ -24,7 +24,7 @@ jobs:
           - { name: Windows MSVC, os: windows-latest }
           - { name: macOS Apple Clang, os: macos-latest }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -58,7 +58,7 @@ jobs:
     name: Address and undefined-behaviour sanitizers
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libeigen3-dev catch2
@@ -85,7 +85,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.10", "3.14"]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
