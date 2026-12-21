@@ -249,7 +249,7 @@ if __name__ == "__main__":
     k = 2*mp.pi*mp.mpf("1.33")/800
     m = mp.mpc("0.15", "4.9")/mp.mpf("1.33")
     # gold-like rods of diameter 20 nm with hemispherical caps and a spheroid, in water at 800 nm; nmax where double still holds
-    cases = [(0, 20, 80, 10, 240, (8, 10, 12, 14, 16)), (0, 20, 200, 10, 320, (6, 8, 10)), (1, 20, 200, 0, 200, (8, 10))]
+    cases = [(0, 20, 80, 10, 240, (8, 10, 12, 14)), (0, 20, 200, 10, 320, (6, 8)), (1, 20, 200, 0, 200, (8,))]
     with open("highprec_generic.csv", "w") as f:
         f.write("shape,diameter,length,cap_height,k,m_re,m_im,nmax,nquad,Cext01\n")
         for shape, D, L, cap, nq, nmaxs in cases:

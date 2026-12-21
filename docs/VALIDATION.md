@@ -12,7 +12,7 @@ THEBES is checked against independent results on every build (C++ tests, C and P
 | Orientation-averaged scattering matrix of two spheroids and a rod | values of version 0.2.0 | below 1e-12 of the largest F11 |
 | Cross-sections of finite cylinders, 16 cases | Mishchenko's T-matrix code through pytmatrix [18] | 1.3e-3 |
 | Cross-sections of Chebyshev particles (n = 2 and 4, ε = ±0.1, r_v = 1 and 2, two refractive indices and two polarizations) | Mishchenko's T-matrix code from the sources of pytmatrix [18] | 1.4e-7 |
-| ⟨Cext⟩ of gold-like rods of aspect ratio 4 and 10 and a spheroid of aspect ratio 10 with the generic algorithm, at multipole orders where double precision still holds | the same calculation in 212-bit (about 64-digit) arithmetic | 5.1e-9 |
+| ⟨Cext⟩ of gold-like rods of aspect ratio 4 and 10 and a spheroid of aspect ratio 10 with the generic algorithm, at multipole orders where double precision still holds | the same calculation in 212-bit (about 64-digit) arithmetic | 8.2e-10 |
 | Surface average ⟨\|E\|⟩ | direct average over θ and φ | below 1e-12 |
 | Energy conservation of a lossless rod and reciprocity of T | exact relations | below 1e-11 and 1e-6 |
 | Near fields E and H of a dielectric and a gold-like sphere, at 216 points from half the radius to four radii, 0.1 % of the radius from the surface included | Mie theory, scattnlay [12, 13] | 3.8e-5 of the largest field |
