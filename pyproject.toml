@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE", "NOTICE.md"]
-authors = [{ name = "Ovidio Peña Rodríguez" }]
+authors = [{ name = "Ovidio Peña-Rodríguez" }]
 keywords = ["T-matrix", "EBCM", "light scattering", "nanoparticles", "plasmonics", "spheroids", "nanorods", "near field"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",

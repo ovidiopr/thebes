@@ -1,6 +1,6 @@
 # Changes
 
-## 1.0.0
+## 1.0.0 (2026-12-21)
 
 First public release. THEBES computes the T-matrix, cross-sections and efficiencies (fixed, orientation-averaged and for aligned or partially aligned particles), expansion coefficients, surface fields and their averages, near fields inside and outside the particle, the orientation-averaged scattering matrix and spectra of spheroids, nanorods and Chebyshev particles, with an automatic choice of nmax and nquad, from Python, C++, C and Free Pascal. Validation against SMARTIES, Mie theory and Mishchenko's code is described in [docs/VALIDATION.md](docs/VALIDATION.md), and the compatibility promised within 1.x in the [user guide](docs/USER_GUIDE.md#6-versions-and-compatibility).
 

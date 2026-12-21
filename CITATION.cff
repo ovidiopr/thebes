@@ -11,6 +11,7 @@ authors:
   - given-names: Ovidio
     family-names: Peña-Rodríguez
 version: 1.0.0
+date-released: "2026-12-21"
 license: GPL-3.0-or-later
 repository-code: "https://github.com/ovidiopr/thebes"
 keywords:
