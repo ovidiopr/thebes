@@ -5,3 +5,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # one pull request for all the actions
+    groups:
+      actions:
+        patterns: ["*"]
