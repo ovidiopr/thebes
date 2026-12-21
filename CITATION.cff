@@ -10,6 +10,8 @@ abstract: >-
 authors:
   - given-names: Ovidio
     family-names: Peña-Rodríguez
+    affiliation: "Universidad Politécnica de Madrid"
+    orcid: "https://orcid.org/0000-0002-7329-0550"
 version: 1.0.0
 date-released: "2026-12-21"
 license: GPL-3.0-or-later
