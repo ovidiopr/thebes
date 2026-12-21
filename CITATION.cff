@@ -1,0 +1,62 @@
+cff-version: 1.2.0
+message: "If you use THEBES, please cite it as below, together with the papers describing the method that it implements."
+type: software
+title: "THEBES: T-matrix for Homogeneous, Elongated Bodies via the Extended-boundary Solver"
+abstract: >-
+  THEBES computes the scattering and absorption of light by homogeneous, axisymmetric and mirror-symmetric particles
+  (spheroids, nanorods and Chebyshev particles) with the T-matrix method and the extended boundary condition method,
+  using for spheroids the numerically stable formulation of Somerville, Auguié and Le Ru. It is usable from Python, C++,
+  C and Free Pascal.
+authors:
+  - given-names: Ovidio
+    family-names: Peña-Rodríguez
+version: 1.0.0
+license: GPL-3.0-or-later
+repository-code: "https://github.com/ovidiopr/thebes"
+keywords:
+  - T-matrix
+  - extended boundary condition method
+  - light scattering
+  - nanoparticles
+  - plasmonics
+references:
+  - type: article
+    authors:
+      - family-names: Somerville
+        given-names: W. R. C.
+      - family-names: Auguié
+        given-names: B.
+      - family-names: Le Ru
+        given-names: E. C.
+    title: "A new numerically stable implementation of the T-matrix method for electromagnetic scattering by spheroidal particles"
+    journal: "Journal of Quantitative Spectroscopy and Radiative Transfer"
+    volume: 123
+    start: 153
+    end: 168
+    year: 2013
+    doi: "10.1016/j.jqsrt.2013.01.023"
+  - type: article
+    authors:
+      - family-names: Somerville
+        given-names: W. R. C.
+      - family-names: Auguié
+        given-names: B.
+      - family-names: Le Ru
+        given-names: E. C.
+    title: "smarties: User-friendly codes for fast and accurate calculations of light scattering by spheroids"
+    journal: "Journal of Quantitative Spectroscopy and Radiative Transfer"
+    volume: 174
+    start: 39
+    end: 55
+    year: 2016
+    doi: "10.1016/j.jqsrt.2016.01.005"
+  - type: article
+    authors:
+      - family-names: Mishchenko
+        given-names: M. I.
+    title: "Light scattering by randomly oriented axially symmetric particles"
+    journal: "Journal of the Optical Society of America A"
+    volume: 8
+    start: 871
+    year: 1991
+    doi: "10.1364/JOSAA.8.000871"

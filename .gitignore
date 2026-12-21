@@ -1,0 +1,11 @@
+build*/
+*.user
+.vs/
+__pycache__/
+*.egg-info/
+dist/
+.pytest_cache/
+tools/mishchenko/
+.DS_Store
+.idea/
+wheelhouse/

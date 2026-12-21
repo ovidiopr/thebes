@@ -1,0 +1,12 @@
+# CMake package of THEBES: find_package(thebes) gives thebes::capi (C API, dynamic library) and thebes::core (C++ library)
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+# thebes::core uses Eigen 3.4 in its headers
+find_dependency(Eigen3 3.4 CONFIG)
+if(@THEBES_CONFIG_OPENMP@)
+  find_dependency(OpenMP)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/thebesTargets.cmake")
+check_required_components(thebes)

@@ -1,0 +1,18 @@
+check,source,max_relative_error,status
+F1 fixed KxEz Cext/Csca/Cabs vs MATLAB printed,test_postprocessing,<1e-12,pass
+T2 fixed KxEz (Delta estimated) vs MATLAB printed,test_postprocessing,<1e-10,pass
+F2 surface averages MLocAve/MLocPerpAve/F0E4Ave vs MATLAB printed,test_postprocessing,<1e-11,pass
+"Sphere fixed Cext/Csca, 3 incidences, vs Mie",test_postprocessing,<1e-11,pass
+Sphere OA scattering matrix vs Mie (max |dF|/max F11),scatmat_dump,1.8e-15,pass
+Au sphere r=20 nm OA spectrum 400-900 nm vs Mie (101 lambdas),spectra_dump,1.8e-14,pass
+Spectrum solver vs single-lambda solves,test_postprocessing,<1e-14,pass
+"fixed spectrum convergence N+5 at 1100 nm, Cext (wall 0.72 s)",spectra_dump,5.7e-15,info
+"fixed spectrum convergence N+5 at 1100 nm, Csca (wall 0.72 s)",spectra_dump,4.4e-16,info
+"fixed spectrum convergence N+5 at 1100 nm, Cabs (wall 0.72 s)",spectra_dump,7.9e-15,info
+"fixed spectrum convergence N+5 at 1100 nm, Cextoa (wall 0.72 s)",spectra_dump,5.0e-15,info
+"surface spectrum convergence N+5 at 900 nm, MLocAve (wall 1.43 s)",spectra_dump,2.7e-15,info
+"surface spectrum convergence N+5 at 900 nm, F0E4Ave (wall 1.43 s)",spectra_dump,2.9e-15,info
+"nanorod spectrum convergence N+5 at 900 nm, Cext (wall 2.28 s)",spectra_dump,2.6e-03,info
+"nanorod spectrum convergence N+5 at 900 nm, Cextoa (wall 2.28 s)",spectra_dump,2.5e-03,info
+"Finite cylinders vs pytmatrix, 16 values, N=20 Delta=8",test_postprocessing,<2e-3 (pytmatrix spread 4.6e-4),pass
+Generic EBCM breakdown for N+Delta >~ 50 (k r_max |s| ~ 2.3); negative-absorption warning,cylinder_compare,warning tested,pass

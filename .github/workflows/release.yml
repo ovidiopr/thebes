@@ -1,0 +1,166 @@
+# Release: on a tag vX.Y.Z, builds the C library for Windows, Linux and macOS and attaches it to a GitHub release, and builds
+# the Python wheels and the source distribution and publishes them on PyPI. Run by hand (workflow_dispatch), it builds
+# everything and publishes the Python packages on TestPyPI only, as a rehearsal.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  version:
+    name: Check the version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        name: Version from thebes_c.h
+        run: |
+          v=$(sed -n 's/^#define THEBES_VERSION_\(MAJOR\|MINOR\|PATCH\) \([0-9]*\).*/\2/p' include/thebes/thebes_c.h | paste -sd.)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = tag ] && [ "${GITHUB_REF_NAME}" != "v$v" ]; then
+            echo "The tag ${GITHUB_REF_NAME} does not match the version $v of thebes_c.h"
+            exit 1
+          fi
+
+  capi:
+    name: C library (${{ matrix.platform }})
+    needs: version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - { platform: windows-x64, os: windows-latest }
+          # Ubuntu 22.04 keeps the glibc requirement low (2.35)
+          - { platform: linux-x64, os: ubuntu-22.04 }
+          - { platform: linux-arm64, os: ubuntu-22.04-arm }
+          - { platform: macos-arm64, os: macos-latest }
+          - { platform: macos-x64, os: macos-15-intel }
+    env:
+      PKG: thebes-${{ needs.version.outputs.version }}-${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libeigen3-dev
+      - name: Dependencies (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja libomp
+      - name: Build (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DTHEBES_BUILD_TESTS=OFF -DCMAKE_INSTALL_PREFIX="$PWD/$PKG"
+          cmake --build build --parallel
+          cmake --install build
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          cmake -S . -B build -DTHEBES_BUILD_TESTS=OFF -DTHEBES_STATIC_CRT=ON "-DCMAKE_INSTALL_PREFIX=$PWD/$env:PKG"
+          cmake --build build --config Release --parallel
+          cmake --install build --config Release
+          # MSVC's OpenMP runtime goes next to thebes.dll
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $omp = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.OpenMP\vcomp140.dll" | Select-Object -Last 1
+          Copy-Item $omp.FullName "$env:PKG\bin"
+      - name: Bundle libomp (macOS)
+        if: runner.os == 'macOS'
+        # libthebes finds the copy of libomp next to it instead of Homebrew's
+        run: |
+          lib=$(ls "$PKG"/lib/libthebes.*.*.*.dylib)
+          omp=$(otool -L "$lib" | awk '/libomp/ {print $1}')
+          cp "$(brew --prefix libomp)/lib/libomp.dylib" "$PKG/lib/"
+          chmod u+w "$PKG/lib/libomp.dylib"
+          install_name_tool -id @loader_path/libomp.dylib "$PKG/lib/libomp.dylib"
+          install_name_tool -change "$omp" @loader_path/libomp.dylib "$lib"
+          codesign --force --sign - "$PKG/lib/libomp.dylib" "$lib"
+          otool -L "$lib"
+      - name: Archive (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: tar czf "$PKG.tar.gz" "$PKG"
+      - name: Archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path $env:PKG -DestinationPath "$env:PKG.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capi-${{ matrix.platform }}
+          path: thebes-*-${{ matrix.platform }}.*
+
+  wheels:
+    name: Wheels (${{ matrix.os }})
+    needs: version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pypa/cibuildwheel@v4.3.5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  sdist:
+    name: Source distribution
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pipx run build --sdist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  pypi:
+    name: Publish on ${{ github.ref_type == 'tag' && 'PyPI' || 'TestPyPI' }}
+    needs: [wheels, sdist]
+    runs-on: ubuntu-latest
+    # Trusted publishing: no token is stored; the PyPI project names this repository, this workflow and this environment
+    environment:
+      name: ${{ github.ref_type == 'tag' && 'pypi' || 'testpypi' }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+          pattern: wheels-*
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          name: sdist
+      - run: ls -l dist
+      - name: PyPI
+        if: github.ref_type == 'tag'
+        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: TestPyPI
+        if: github.ref_type != 'tag'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  github-release:
+    name: GitHub release
+    if: github.ref_type == 'tag'
+    needs: [version, capi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+          pattern: capi-*
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: THEBES ${{ needs.version.outputs.version }}
+          files: assets/*
+          generate_release_notes: true

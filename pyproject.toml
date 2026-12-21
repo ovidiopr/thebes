@@ -1,0 +1,68 @@
+[build-system]
+requires = ["scikit-build-core>=0.11", "pybind11>=2.13"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "thebes"
+dynamic = ["version"]
+description = "T-matrix light scattering by axisymmetric, mirror-symmetric particles: spheroids, nanorods and Chebyshev particles"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE.md"]
+authors = [{ name = "Ovidio Peña Rodríguez" }]
+keywords = ["T-matrix", "EBCM", "light scattering", "nanoparticles", "plasmonics", "spheroids", "nanorods", "near field"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["numpy"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/ovidiopr/thebes"
+Documentation = "https://github.com/ovidiopr/thebes/blob/main/docs/USER_GUIDE.md"
+Issues = "https://github.com/ovidiopr/thebes/issues"
+Changelog = "https://github.com/ovidiopr/thebes/blob/main/CHANGES.md"
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+wheel.packages = ["python/thebes"]
+cmake.build-type = "Release"
+# The version is defined once, in the C header
+metadata.version.provider = "scikit_build_core.metadata.regex"
+metadata.version.input = "include/thebes/thebes_c.h"
+metadata.version.regex = '''(?s)#define THEBES_VERSION_MAJOR (?P<major>\d+).*?#define THEBES_VERSION_MINOR (?P<minor>\d+).*?#define THEBES_VERSION_PATCH (?P<patch>\d+)'''
+metadata.version.result = "{major}.{minor}.{patch}"
+# The source distribution holds what the build and the tests need
+sdist.exclude = [".github", "docs/figures", "docs/validation", "tools", "examples/*.png"]
+
+[tool.scikit-build.cmake.define]
+THEBES_BUILD_PYTHON = "ON"
+THEBES_BUILD_TESTS = "OFF"
+THEBES_BUILD_CAPI = "OFF"
+
+[tool.cibuildwheel]
+# CPython only, 64-bit; every wheel is tested with the Python tests
+skip = ["pp*", "*-win32", "*_i686", "*-musllinux_*", "cp3??t-*"]
+test-requires = ["pytest"]
+test-command = "pytest {project}/tests/python -q"
+
+[tool.cibuildwheel.macos]
+# libomp from Homebrew is built for the runner's macOS, so the wheels need it too; delocate copies it into the wheel
+before-all = "brew install libomp"
+environment = { MACOSX_DEPLOYMENT_TARGET = "15.0" }
+
+[tool.cibuildwheel.windows]
+# vcomp140.dll (MSVC OpenMP) is copied into the wheel
+before-build = "pip install delvewheel"
+repair-wheel-command = "delvewheel repair --include vcomp140.dll -w {dest_dir} {wheel}"
