@@ -37,7 +37,8 @@ jobs:
           # Ubuntu 22.04 keeps the glibc requirement low (2.35)
           - { platform: linux-x64, os: ubuntu-22.04 }
           - { platform: linux-arm64, os: ubuntu-22.04-arm }
-          - { platform: macos-arm64, os: macos-latest }
+          # macOS 15 runners, since Homebrew's libomp, bundled with the library, needs the macOS version it was built on
+          - { platform: macos-arm64, os: macos-15 }
           - { platform: macos-x64, os: macos-15-intel }
     env:
       PKG: thebes-${{ needs.version.outputs.version }}-${{ matrix.platform }}
@@ -96,10 +97,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
+        # macOS 15 runners, since Homebrew's libomp, copied into the wheels, needs the macOS version it was built on
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15, macos-15-intel]
     steps:
       - uses: actions/checkout@v7
       - uses: pypa/cibuildwheel@v4.4.0
+        env:
+          # the oldest macOS that the bundled libomp supports
+          MACOSX_DEPLOYMENT_TARGET: "15.0"
       - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.os }}
