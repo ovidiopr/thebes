@@ -52,8 +52,8 @@ THEBES_BUILD_TESTS = "OFF"
 THEBES_BUILD_CAPI = "OFF"
 
 [tool.cibuildwheel]
-# CPython only, 64-bit; every wheel is tested with the Python tests
-skip = ["pp*", "*-win32", "*_i686", "*-musllinux_*", "cp3??t-*"]
+# CPython (PyPy is not built by default), 64-bit; every wheel is tested with the Python tests
+skip = ["*-win32", "*_i686", "*-musllinux_*", "cp3??t-*"]
 test-requires = ["pytest"]
 test-command = "pytest {project}/tests/python -q"
 
