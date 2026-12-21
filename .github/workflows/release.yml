@@ -85,7 +85,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: Compress-Archive -Path $env:PKG -DestinationPath "$env:PKG.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: capi-${{ matrix.platform }}
           path: thebes-*-${{ matrix.platform }}.*
@@ -100,7 +100,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: pypa/cibuildwheel@v4.3.5
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wheels-${{ matrix.os }}
           path: wheelhouse/*.whl
@@ -112,7 +112,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: pipx run build --sdist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: dist/*.tar.gz
