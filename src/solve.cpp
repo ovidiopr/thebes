@@ -82,6 +82,7 @@ int estimate_nb(int nq, const Geometry& geom, const std::vector<double>& k, cons
 }
 
 int estimate_delta(const Geometry& geom, double k, cdouble m, int nqmax, double* err, BesselProductMode mode) {
+  constexpr double kRoundOff = 1e-14;
   // smallest nq at which the n, n' <= 2 block of T (m = 1) stops changing, down to round-off
   const PQList pq = calculate_pq(nqmax, {1}, geom, k, m, nqmax, mode);
   MatrixXcd prev;
@@ -94,6 +95,12 @@ int estimate_delta(const Geometry& geom, double k, cdouble m, int nqmax, double*
     low << F.block(0, 0, 2, 2), F.block(0, Nm, 2, 2), F.block(Nm, 0, 2, 2), F.block(Nm, Nm, 2, 2);
     if (prev.size()) {
       const double change = (low - prev).cwiseAbs().maxCoeff()/low.cwiseAbs().maxCoeff();
+      // the first nq at round-off level, so that the estimate is the same on every platform
+      if (change < kRoundOff) {
+        best = change;
+        bestNQ = nq - 1;
+        break;
+      }
       if (change < best) {
         best = change;
         bestNQ = nq - 1;
@@ -101,7 +108,6 @@ int estimate_delta(const Geometry& geom, double k, cdouble m, int nqmax, double*
       } else if (++worse == 4) {
         break;
       }
-      if (change < 1e-15) break;
     }
     prev = low;
   }
